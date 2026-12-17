@@ -231,62 +231,15 @@ Return ONLY valid JSON matching the provided schema.
 Do NOT use markdown.
 `;
 
-const updateGameCount = async (userId: string, scores: number) => {
-  const { error } = await supabaseAdmin.rpc("decrement_games", {
-    user_id: userId,
-  });
-
-  if (error) {
-    console.error(error.message);
-  }
-
-  const { error: scoreErr } = await supabaseAdmin.rpc(
-    "check_and_update_high_score",
-    { p_user_id: userId, new_score: scores },
-  );
-
-  if (scoreErr) console.error(scoreErr);
-};
-
 export async function POST(req: Request) {
   try {
     const { scenario, excuse } = await req.json();
-
-    let userId = await getUserId();
-
-    if (!userId) {
-      const { guestId } = await getOrCreateGuest();
-      userId = guestId;
-    }
-
-    const { data, error } = await supabaseAdmin
-      .from("users")
-      .select("games_remaining, is_premium")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (error) {
-      console.error(error);
-      return NextResponse.json(
-        { error: "Failed to retrieve account." },
-        { status: 500 },
-      );
-    }
-
-    if (data?.games_remaining <= 0) {
-      return NextResponse.json(
-        { error: "No free games left for today!" },
-        { status: 400 },
-      );
-    }
 
     const interaction = await ai.interactions.create({
       model: "gemini-3.1-flash-lite",
       input: `
         Scenario: "${scenario}"
         User's Excuse: "${excuse}"
-
-        User Status: ${data?.is_premium ? "Premium User" : "Free User"}
 
         ${verdictPrompt}`,
       response_format: {
@@ -297,7 +250,6 @@ export async function POST(req: Request) {
     });
 
     const verdict = JSON.parse(interaction.output_text ?? "{}");
-    updateGameCount(userId, verdict.score);
 
     return NextResponse.json(verdict);
   } catch (err) {

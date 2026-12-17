@@ -110,7 +110,7 @@ export default function PostCard({
         >
           <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full border border-slate-200">
             <Image
-              src={item.avatar}
+              src={item.avatar?? "/img/user.jpg"}
               alt={item.name}
               fill
               sizes="28px"

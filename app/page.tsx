@@ -1,28 +1,10 @@
 "use client";
 
-interface AdBreakConfig {
-  type: "reward" | "preroll" | "start" | "next" | "browse";
-  name: string;
-  beforeReward?: (showAdFn: () => void) => void;
-  adDismissed?: () => void;
-  adViewed?: () => void;
-  adBreakDone?: (placementInfo: { breakStatus: string }) => void;
-}
-
-declare global {
-  interface Window {
-    adBreak?: (config: AdBreakConfig) => void;
-    adsbygoogle?: unknown[];
-  }
-}
-
 import { useEffect, useState } from "react";
 import HeroSection from "./components/Hero";
 import SituationPanel from "./components/SituationPanel";
-import ActionPanel from "./components/ActionPanel";
 import CommunityFeed from "./components/CommunityFeed";
 import FooterNote from "./components/FooterNote";
-import AdPopup from "./components/AdPopup";
 import type { Verdict, Toast } from "./data/type";
 import ToastMessage from "./components/ToastMessage";
 
@@ -47,7 +29,6 @@ export default function Home() {
   const [avatar, setAvatar] = useState("/img/user.jpg");
   const [logedIn, setLogedIn] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
-  const [showAdPopup, setShowAdPopup] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const [isSharing, setIsSharing] = useState(false);
   const [isPublished, setIsPublished] = useState(false);
@@ -106,14 +87,10 @@ export default function Home() {
       }
 
       if (!valid) return;
-      console.log("Remaning Games:", data.games_remaining);
 
-      if (typeof data.games_remaining === "number")
-        setGameCount(data.games_remaining);
       if (data.username) setUsername(data.username);
       if (data.avatar) setAvatar(data.avatar);
       if (data.logedIn) setLogedIn(data.logedIn);
-      if (data.is_premium) setIsPremium(data.is_premium);
       if (data.user_id) setUserId(data.user_id);
     })();
 
@@ -122,12 +99,7 @@ export default function Home() {
     };
   }, [gameCount]);
 
-  function handleReset() {
-    if (gameCount < 1 && !isPremium) {
-      setShowAdPopup(true);
-      return;
-    }
-    
+  function handleReset() {  
     setExcuse("");
     setScenario("Creating a cool scenario for you...");
     setSubmittedExcuse("");
@@ -138,11 +110,6 @@ export default function Home() {
   async function handleSubmit() {
     const text = excuse.trim();
     if (!text || startError) return;
-
-    if (gameCount < 1 && !isPremium) {
-      setShowAdPopup(true);
-      return;
-    }
 
     setLoading(true);
 
@@ -226,58 +193,8 @@ export default function Home() {
     }
   }
 
-  function handleWatchAd() {
-    setShowAdPopup(false);
-
-    if (typeof window === "undefined" || !window.adBreak) {
-      console.warn("Ad Placement API not loaded yet");
-      return;
-    }
-
-    window.adBreak({
-      type: "reward",
-      name: "extra-game",
-      beforeReward: (showAdFn: () => void) => {
-        // Optional: show a quick "get ready" UI here if you want
-        showAdFn(); // actually triggers the ad
-      },
-      adDismissed: () => {
-        // user skipped/closed early — do nothing, no reward
-        setToast({ message: "Ad dismissed, no reward given.", success: false });
-      },
-      adViewed: () => {
-        // user watched fully — NOW call your existing reward function
-        handleAdReward();
-        setToast({ message: "Ad completed, reward given.", success: true });
-      },
-      adBreakDone: (placementInfo: { breakStatus: string }) => {
-        // fires always, useful for logging/analytics
-        console.log("Ad break status:", placementInfo.breakStatus);
-      },
-    });
-  }
-
-  function handleCloseAdPopup() {
-    setShowAdPopup(false);
-  }
-
-  async function handleAdReward() {
-    const res = await fetch("/api/reward-ad", {
-      method: "POST",
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      setGameCount(data.games_remaining);
-    }
-  }
-
   return (
     <main className="flex flex-col items-center max-w-5xl w-full min-h-screen text-primary gap-10">
-      {gameCount === 0 && showAdPopup && (
-        <AdPopup onClose={handleCloseAdPopup} onWatch={handleWatchAd} />
-      )}
-
       <HeroSection
         user_id={userId}
         username={username}
@@ -300,7 +217,6 @@ export default function Home() {
         isPublished={isPublished}
       />
 
-      {!isPremium && <ActionPanel freeGames={gameCount} />}
       <CommunityFeed setToast={setToast} />
       <FooterNote />
 
