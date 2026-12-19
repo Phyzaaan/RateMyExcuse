@@ -23,23 +23,21 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
 
-  const [gameCount, setGameCount] = useState(5);
   const [userId, setUserId] = useState("");
   const [username, setUsername] = useState("Unknown");
   const [avatar, setAvatar] = useState("/img/user.jpg");
   const [logedIn, setLogedIn] = useState(false);
-  const [isPremium, setIsPremium] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const [isSharing, setIsSharing] = useState(false);
   const [isPublished, setIsPublished] = useState(false);
 
   useEffect(() => {
-    getStoredUserData(setGameCount, setUsername, setAvatar, setIsPremium);
+    getStoredUserData(setUsername, setAvatar);
   }, []);
 
   useEffect(() => {
-    setStoredUserData(gameCount, username, avatar, isPremium);
-  }, [gameCount, username, avatar, isPremium]);
+    setStoredUserData(username, avatar);
+  }, [username, avatar]);
 
   useEffect(() => {
     if (submittedExcuse || verdict) return;
@@ -97,7 +95,7 @@ export default function Home() {
     return () => {
       valid = false;
     };
-  }, [gameCount]);
+  }, []);
 
   function handleReset() {  
     setExcuse("");
@@ -139,7 +137,6 @@ export default function Home() {
 
       setVerdict(verdictData);
       setSubmittedExcuse(text);
-      setGameCount((prevCount) => Math.max(prevCount - 1, 0));
     } catch (error) {
       console.error(error);
       setToast({

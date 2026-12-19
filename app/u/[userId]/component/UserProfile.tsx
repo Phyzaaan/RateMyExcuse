@@ -153,27 +153,13 @@ export default function UserProfile({
           </div>
         </div>
 
-        <div className="w-full grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="w-full grid grid-cols-2 gap-4">
           <div className="p-4 bg-white/3 rounded-lg text-center">
             <div className="text-3xl font-extrabold">
               {localUser.games_played ?? 0}
             </div>
             <div className="text-sm text-slate-400">Games Played</div>
           </div>
-
-          <div className="p-4 bg-white/3 rounded-lg text-center">
-            <div className="text-3xl font-extrabold">
-              {localUser.games_remaining ?? 0}
-            </div>
-            <div className="text-sm text-slate-400">Games Remaining</div>
-          </div>
-
-          {/* <div className="p-4 bg-white/3 rounded-lg text-center">
-            <div className="text-3xl font-extrabold">
-              {localUser.is_premium ? "✓" : "—"}
-            </div>
-            <div className="text-sm text-slate-400">Premium</div>
-          </div> */}
 
           <div className="p-4 bg-white/3 rounded-lg text-center">
             <div className="text-3xl font-extrabold">

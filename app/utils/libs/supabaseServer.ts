@@ -90,7 +90,7 @@ export async function getUserDataByUserId(userId: string) {
   const { data, error } = await supabase
     .from("users")
     .select(
-      "user_id, username, avatar, games_played, games_remaining, highest_score, is_premium",
+      "user_id, username, avatar, games_played, highest_score",
     )
     .eq("user_id", userId)
     .maybeSingle();

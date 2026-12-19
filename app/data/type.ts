@@ -45,7 +45,5 @@ export type UserData = {
   username?: string | null;
   avatar?: string | null;
   games_played?: number | null;
-  games_remaining?: number | null;
-  is_premium?: boolean | null;
   highest_score?: number | null;
 };
