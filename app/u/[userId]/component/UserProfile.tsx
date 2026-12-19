@@ -144,9 +144,8 @@ export default function UserProfile({
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="px-3 py-1 bg-indigo-600/20 rounded-full text-sm">
-                {localUser.is_premium ? "Premium" : "Free"}
-              </span>
+              {/* <span >
+              </span> */}
               <span className="text-sm text-slate-400">
                 Highest: {localUser.highest_score ?? 0}
               </span>
@@ -169,12 +168,12 @@ export default function UserProfile({
             <div className="text-sm text-slate-400">Games Remaining</div>
           </div>
 
-          <div className="p-4 bg-white/3 rounded-lg text-center">
+          {/* <div className="p-4 bg-white/3 rounded-lg text-center">
             <div className="text-3xl font-extrabold">
               {localUser.is_premium ? "✓" : "—"}
             </div>
             <div className="text-sm text-slate-400">Premium</div>
-          </div>
+          </div> */}
 
           <div className="p-4 bg-white/3 rounded-lg text-center">
             <div className="text-3xl font-extrabold">
